@@ -6,8 +6,12 @@ from helpers.data import UserData
 
 class TestLoginUser:
     @allure.title("Вход под существующим пользователем")
-    def test_login_existing_user_success(self, created_user):
-        user_data, _ = created_user
+    def test_login_existing_user_success(self, users_to_delete):
+        user_data = UserData.get_unique_user()
+
+        create_response = StellarBurgersApi.create_user(user_data)
+        create_response_body = create_response.json()
+        users_to_delete.append(create_response_body.get("accessToken"))
 
         response = StellarBurgersApi.login_user(user_data)
         response_body = response.json()

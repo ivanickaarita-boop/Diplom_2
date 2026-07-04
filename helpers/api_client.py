@@ -24,6 +24,13 @@ class StellarBurgersApi:
         return requests.get(urls.GET_INGREDIENTS)
 
     @staticmethod
+    def get_ingredient_ids():
+        response = StellarBurgersApi.get_ingredients()
+        ingredients = response.json()["data"]
+
+        return [ingredients[0]["_id"], ingredients[1]["_id"]]
+
+    @staticmethod
     def create_order(order_data, access_token=None):
         headers = {}
 

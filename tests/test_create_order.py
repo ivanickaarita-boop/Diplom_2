@@ -1,14 +1,19 @@
 import allure
 
 from helpers.api_client import StellarBurgersApi
-from helpers.data import OrderData
+from helpers.data import OrderData, UserData
 
 
 class TestCreateOrder:
     @allure.title("Создание заказа с авторизацией")
-    def test_create_order_with_authorization_success(self, auth_user, ingredient_ids):
-        _, access_token = auth_user
-        order_data = {"ingredients": ingredient_ids}
+    def test_create_order_with_authorization_success(self, users_to_delete):
+        user_data = UserData.get_unique_user()
+        create_user_response = StellarBurgersApi.create_user(user_data)
+        create_user_body = create_user_response.json()
+        access_token = create_user_body.get("accessToken")
+        users_to_delete.append(access_token)
+
+        order_data = OrderData.get_order_with_ingredients()
 
         response = StellarBurgersApi.create_order(order_data, access_token)
         response_body = response.json()
@@ -19,8 +24,8 @@ class TestCreateOrder:
         assert "number" in response_body["order"]
 
     @allure.title("Создание заказа без авторизации")
-    def test_create_order_without_authorization_success(self, ingredient_ids):
-        order_data = {"ingredients": ingredient_ids}
+    def test_create_order_without_authorization_success(self):
+        order_data = OrderData.get_order_with_ingredients()
 
         response = StellarBurgersApi.create_order(order_data)
         response_body = response.json()
@@ -31,8 +36,8 @@ class TestCreateOrder:
         assert "number" in response_body["order"]
 
     @allure.title("Создание заказа с ингредиентами")
-    def test_create_order_with_ingredients_success(self, ingredient_ids):
-        order_data = {"ingredients": ingredient_ids}
+    def test_create_order_with_ingredients_success(self):
+        order_data = OrderData.get_order_with_ingredients()
 
         response = StellarBurgersApi.create_order(order_data)
         response_body = response.json()

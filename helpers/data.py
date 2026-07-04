@@ -1,5 +1,7 @@
 from uuid import uuid4
 
+from helpers.api_client import StellarBurgersApi
+
 
 class UserData:
     PASSWORD = "Password123"
@@ -30,6 +32,12 @@ class UserData:
 
 class OrderData:
     INVALID_INGREDIENT_HASH = "invalid_ingredient_hash"
+
+    @staticmethod
+    def get_order_with_ingredients():
+        return {
+            "ingredients": StellarBurgersApi.get_ingredient_ids()
+        }
 
     @staticmethod
     def get_empty_ingredients():

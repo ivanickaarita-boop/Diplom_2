@@ -6,9 +6,12 @@ from helpers.data import UserData
 
 class TestCreateUser:
     @allure.title("Создание уникального пользователя")
-    def test_create_unique_user_success(self, created_user):
-        user_data, response = created_user
+    def test_create_unique_user_success(self, users_to_delete):
+        user_data = UserData.get_unique_user()
+
+        response = StellarBurgersApi.create_user(user_data)
         response_body = response.json()
+        users_to_delete.append(response_body.get("accessToken"))
 
         assert response.status_code == 200
         assert response_body["success"] is True
@@ -18,8 +21,12 @@ class TestCreateUser:
         assert "refreshToken" in response_body
 
     @allure.title("Создание пользователя, который уже зарегистрирован")
-    def test_create_existing_user_returns_error(self, created_user):
-        user_data, _ = created_user
+    def test_create_existing_user_returns_error(self, users_to_delete):
+        user_data = UserData.get_unique_user()
+
+        first_response = StellarBurgersApi.create_user(user_data)
+        first_response_body = first_response.json()
+        users_to_delete.append(first_response_body.get("accessToken"))
 
         response = StellarBurgersApi.create_user(user_data)
         response_body = response.json()
